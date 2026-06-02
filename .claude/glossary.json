@@ -1,0 +1,140 @@
+{
+  "glossary": [
+    {
+      "term": "Candidate",
+      "definition": "Entidad central del schema base. Representa a una persona que aplica a un proceso de selección. Contiene datos personales, historial educativo, experiencia laboral, CVs adjuntos y candidaturas. Email con restricción UNIQUE.",
+      "model": "Candidate"
+    },
+    {
+      "term": "Education",
+      "definition": "Registro de formación académica de un candidato. Incluye institución, título obtenido y fechas de inicio/fin. endDate es NULL si el estudio está en curso.",
+      "model": "Education"
+    },
+    {
+      "term": "WorkExperience",
+      "definition": "Registro de experiencia profesional de un candidato. Incluye empresa, cargo, descripción y fechas. endDate es NULL si el candidato sigue en ese puesto.",
+      "model": "WorkExperience"
+    },
+    {
+      "term": "Resume",
+      "definition": "Archivo CV asociado a un candidato. Almacena la ruta del archivo y su tipo MIME. Formatos válidos: PDF y DOCX (validado por CHECK constraint en BD). Columna fileType VARCHAR(100).",
+      "model": "Resume"
+    },
+    {
+      "term": "Company",
+      "definition": "Empresa reclutadora. Entidad raíz del dominio empresarial. Agrupa empleados y posiciones. El campo name es UNIQUE. Actúa como discriminador de tenant para RLS multi-tenant.",
+      "model": "Company"
+    },
+    {
+      "term": "Employee",
+      "definition": "Empleado de una empresa con rol funcional (recruiter, interviewer, hiring_manager, admin). Email UNIQUE. Puede conducir entrevistas. El campo isActive permite desactivar sin borrar.",
+      "model": "Employee"
+    },
+    {
+      "term": "Position",
+      "definition": "Oferta de trabajo publicada por una empresa. Tiene estado de ciclo de vida (draft, published, closed, on_hold) y tipo de empleo. El rango salarial tiene CHECK constraint (salaryMin <= salaryMax). Asigna un flujo de entrevistas.",
+      "model": "Position"
+    },
+    {
+      "term": "InterviewFlow",
+      "definition": "Plantilla del proceso de selección. Define la secuencia de pasos (InterviewStep) ordenados que deben seguir los candidatos. Reutilizable en múltiples posiciones.",
+      "model": "InterviewFlow"
+    },
+    {
+      "term": "InterviewStep",
+      "definition": "Paso dentro de un flujo de entrevistas. La combinación (interviewFlowId, orderIndex) tiene restricción UNIQUE que garantiza el orden determinista del proceso. Se elimina en cascada al eliminar su flujo.",
+      "model": "InterviewStep"
+    },
+    {
+      "term": "InterviewType",
+      "definition": "Catálogo de tipos de entrevista (ej.: Técnica, RRHH, Caso Práctico). Campo name UNIQUE. Tabla de referencia compartida entre todos los flujos.",
+      "model": "InterviewType"
+    },
+    {
+      "term": "Application",
+      "definition": "Candidatura de un candidato a una posición. El par (positionId, candidateId) es UNIQUE, impidiendo candidaturas duplicadas. Tiene estado de funnel (pending, reviewing, interview, rejected, offer, hired).",
+      "model": "Application"
+    },
+    {
+      "term": "Interview",
+      "definition": "Entrevista concreta dentro de una candidatura. Registra el paso del flujo, el empleado que la conduce, fecha, resultado y puntuación (CHECK: 0-100 o NULL). Se elimina en cascada al eliminar su candidatura.",
+      "model": "Interview"
+    },
+    {
+      "term": "RLS",
+      "definition": "Row Level Security. Mecanismo de PostgreSQL que filtra las filas visibles según políticas por rol. Habilitado en las 12 tablas. Las políticas actuales usan USING (true) — preparadas para multi-tenant con companyId."
+    },
+    {
+      "term": "RBAC",
+      "definition": "Role-Based Access Control. Control de acceso basado en roles. En LTI: LTIdbUser (app), lti_readonly, lti_recruiter, lti_interviewer, lti_hiring_manager, lti_admin."
+    },
+    {
+      "term": "ENUM",
+      "definition": "Tipo de dato enumerado de PostgreSQL. En LTI se usan 5 enums: employee_role, position_status, employment_type, application_status, interview_result. Garantizan integridad de dominio a nivel de motor."
+    },
+    {
+      "term": "CHECK constraint",
+      "definition": "Restricción de integridad en PostgreSQL que valida una condición antes de insertar o actualizar. En LTI: salary range (salaryMin <= salaryMax), score range (0-100), fileType MIME válido."
+    },
+    {
+      "term": "Prisma",
+      "definition": "ORM (Object-Relational Mapping) de Node.js v5.19.0 utilizado para gestionar el esquema de base de datos, ejecutar migraciones y realizar consultas de forma tipada."
+    },
+    {
+      "term": "ORM",
+      "definition": "Object-Relational Mapping. Técnica que permite interactuar con la base de datos relacional usando objetos del lenguaje de programación en lugar de SQL directo."
+    },
+    {
+      "term": "Clean Architecture",
+      "definition": "Patrón de arquitectura de software que separa el código en capas concéntricas (domain, application, presentation, infrastructure) con dependencias dirigidas hacia el interior."
+    },
+    {
+      "term": "ATS",
+      "definition": "Applicant Tracking System. Sistema de seguimiento de candidatos. LTI es un ATS con gestión completa desde la oferta hasta la resolución de entrevistas."
+    },
+    {
+      "term": "LTI",
+      "definition": "Acrónimo del sistema: Talent Tracking System (o sistema de seguimiento de talento). Nombre del proyecto."
+    },
+    {
+      "term": "DBHub",
+      "definition": "Servidor MCP de Bytebase (@bytebase/dbhub@0.21.2) que permite a Claude Code introspeccionar y consultar PostgreSQL via el protocolo MCP. Configurado en .claude/settings.json."
+    },
+    {
+      "term": "MCP",
+      "definition": "Model Context Protocol. Protocolo de Anthropic que permite a modelos de IA conectarse a herramientas y servicios externos de forma estandarizada."
+    },
+    {
+      "term": "FNBC",
+      "definition": "Forma Normal de Boyce-Codd. Forma de normalización de bases de datos relacionales que garantiza que todo determinante es una superclave. El schema de LTI cumple FNBC."
+    },
+    {
+      "term": "4FN",
+      "definition": "Cuarta Forma Normal. Forma de normalización que elimina dependencias multivaluadas (MVD). El schema de LTI cumple 4FN al separar Education, WorkExperience, Resume y Application en tablas independientes."
+    },
+    {
+      "term": "Funnel de selección",
+      "definition": "Ciclo de vida de una candidatura (Application): pending → reviewing → interview → rejected | offer | hired."
+    },
+    {
+      "term": "DATABASE_URL",
+      "definition": "Variable de entorno que contiene la cadena de conexión completa a PostgreSQL. Formato: postgresql://user:password@host:port/dbname."
+    },
+    {
+      "term": "Docker Compose",
+      "definition": "Herramienta para definir y ejecutar aplicaciones Docker multi-contenedor. Usada para levantar el servicio de PostgreSQL 18.3."
+    },
+    {
+      "term": "Multipart/form-data",
+      "definition": "Tipo de contenido HTTP utilizado para enviar archivos binarios en peticiones POST. Requerido por el endpoint /upload."
+    },
+    {
+      "term": "JWT",
+      "definition": "JSON Web Token. Estándar de autenticación stateless que el proyecto aún no implementa pero se recomienda para producción."
+    },
+    {
+      "term": "Migration",
+      "definition": "Script versionado que modifica el esquema de base de datos de forma controlada. Gestionado por Prisma Migrate. LTI tiene 4 migraciones aplicadas: init, add_fk_indexes, audit_fields, expanded_schema, production_hardening."
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "actors": [
+    {
+      "id": "ACT-01",
+      "name": "Recruiter",
+      "name_es": "Reclutador",
+      "type": "primary",
+      "db_role": "lti_recruiter",
+      "description": "Usuario principal del sistema. Registra, consulta y gestiona candidatos, posiciones y candidaturas. Actúa en nombre de una empresa.",
+      "interactions": [
+        "Crear nuevo candidato",
+        "Añadir historial educativo",
+        "Añadir experiencia laboral",
+        "Subir CV en PDF/DOCX",
+        "Consultar candidato por ID",
+        "Crear y publicar posiciones",
+        "Revisar candidaturas recibidas"
+      ]
+    },
+    {
+      "id": "ACT-02",
+      "name": "Candidate",
+      "name_es": "Candidato",
+      "type": "secondary",
+      "description": "Persona cuya información es registrada en el sistema. No interactúa directamente con la aplicación en v1.0.0.",
+      "interactions": []
+    },
+    {
+      "id": "ACT-03",
+      "name": "Interviewer",
+      "name_es": "Entrevistador",
+      "type": "primary",
+      "db_role": "lti_interviewer",
+      "description": "Empleado de la empresa que conduce entrevistas técnicas o de RRHH. Puede ver candidaturas y actualizar resultados de sus propias entrevistas.",
+      "interactions": [
+        "Consultar candidaturas asignadas",
+        "Ver perfil del candidato (educación, experiencia, CV)",
+        "Registrar resultado de entrevista",
+        "Asignar puntuación (0-100)"
+      ]
+    },
+    {
+      "id": "ACT-04",
+      "name": "Hiring Manager",
+      "name_es": "Responsable de Contratación",
+      "type": "primary",
+      "db_role": "lti_hiring_manager",
+      "description": "Toma decisiones finales de contratación. Puede revisar el estado de candidaturas y aprobar o rechazar ofertas.",
+      "interactions": [
+        "Consultar candidaturas y sus entrevistas",
+        "Cambiar estado de una candidatura (offer, hired, rejected)",
+        "Revisar puntuaciones de entrevistas"
+      ]
+    },
+    {
+      "id": "ACT-05",
+      "name": "Company Admin",
+      "name_es": "Administrador de Empresa",
+      "type": "supporting",
+      "db_role": "lti_admin",
+      "description": "Administrador a nivel de empresa. Gestiona empleados, flujos de entrevistas y configuración de la empresa. Acceso total dentro de su contexto de empresa.",
+      "interactions": [
+        "Gestionar empleados de la empresa",
+        "Configurar flujos de entrevistas",
+        "Definir tipos de entrevista",
+        "Ver métricas y reporting"
+      ]
+    },
+    {
+      "id": "ACT-06",
+      "name": "System Administrator",
+      "name_es": "Administrador del Sistema",
+      "type": "supporting",
+      "description": "Responsable de desplegar y mantener la infraestructura Docker, gestionar la base de datos PostgreSQL y configurar variables de entorno.",
+      "interactions": [
+        "Configurar docker-compose",
+        "Gestionar variables de entorno (.env)",
+        "Ejecutar migraciones Prisma",
+        "Monitorear el servidor backend",
+        "Gestionar roles y políticas RLS en PostgreSQL"
+      ]
+    },
+    {
+      "id": "ACT-07",
+      "name": "Analytics User",
+      "name_es": "Usuario de Analítica",
+      "type": "secondary",
+      "db_role": "lti_readonly",
+      "description": "Usuario con acceso de solo lectura a todas las tablas para consultas analíticas y generación de reportes.",
+      "interactions": [
+        "Consultar datos de candidatos y candidaturas (solo lectura)",
+        "Generar reportes del funnel de selección",
+        "Analizar métricas de entrevistas"
+      ]
+    },
+    {
+      "id": "ACT-08",
+      "name": "Express Backend API",
+      "name_es": "API Backend Express",
+      "type": "system",
+      "db_role": "LTIdbUser",
+      "description": "Sistema de backend que expone endpoints REST para la gestión de candidatos y carga de archivos. Opera con el rol LTIdbUser que tiene acceso completo con RLS habilitado.",
+      "interactions": [
+        "Recibir peticiones HTTP del frontend",
+        "Validar datos de entrada",
+        "Persistir datos en PostgreSQL via Prisma",
+        "Gestionar carga de archivos"
+      ]
+    },
+    {
+      "id": "ACT-09",
+      "name": "PostgreSQL Database",
+      "name_es": "Base de Datos PostgreSQL",
+      "type": "system",
+      "description": "Sistema de persistencia relacional (PostgreSQL 18.3) que almacena los datos de las 12 tablas del sistema. Incluye RLS, roles funcionales, enums nativos y CHECK constraints.",
+      "interactions": [
+        "Almacenar registros de Company, Employee, Position",
+        "Almacenar registros de InterviewFlow, InterviewStep, InterviewType",
+        "Almacenar registros de Candidate, Application, Interview",
+        "Almacenar registros de Education, WorkExperience, Resume",
+        "Aplicar políticas RLS por rol",
+        "Validar dominios via enums y CHECK constraints"
+      ]
+    }
+  ]
+}

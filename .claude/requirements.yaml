@@ -1,0 +1,182 @@
+project:
+  name: LTI - Talent Tracking System
+  version: "1.1.0"
+  updated: "2026-06-02"
+
+functional_requirements:
+  candidates:
+    - id: FR-01
+      description: El sistema debe permitir crear un nuevo candidato con datos personales (nombre, apellido, email, teléfono, dirección).
+      priority: high
+      status: implemented
+    - id: FR-02
+      description: El sistema debe validar que el email del candidato sea único.
+      priority: high
+      status: implemented
+    - id: FR-03
+      description: El sistema debe permitir asociar múltiples entradas de educación a un candidato.
+      priority: medium
+      status: implemented
+    - id: FR-04
+      description: El sistema debe permitir asociar múltiples experiencias laborales a un candidato.
+      priority: medium
+      status: implemented
+    - id: FR-05
+      description: El sistema debe permitir consultar un candidato por su ID.
+      priority: medium
+      status: implemented
+
+  file_upload:
+    - id: FR-06
+      description: El sistema debe permitir subir archivos CV en formato PDF o DOCX.
+      priority: high
+      status: implemented
+    - id: FR-07
+      description: El sistema debe rechazar archivos que no sean PDF ni DOCX (validado por CHECK constraint en BD).
+      priority: high
+      status: implemented
+    - id: FR-08
+      description: El sistema debe almacenar la ruta del archivo y el tipo MIME en la base de datos.
+      priority: medium
+      status: implemented
+
+  validation:
+    - id: FR-09
+      description: El nombre y apellido deben tener entre 2 y 50 caracteres, sólo letras (incluyendo acentos y ñ).
+      priority: high
+      status: implemented
+    - id: FR-10
+      description: El email debe seguir el formato estándar RFC 5322.
+      priority: high
+      status: implemented
+    - id: FR-11
+      description: Las fechas deben tener formato YYYY-MM-DD.
+      priority: medium
+      status: implemented
+
+  companies:
+    - id: FR-12
+      description: El sistema debe permitir registrar empresas reclutadoras con nombre único.
+      priority: high
+      status: schema_ready
+    - id: FR-13
+      description: El sistema debe permitir asociar empleados a una empresa con rol (recruiter, interviewer, hiring_manager, admin).
+      priority: high
+      status: schema_ready
+
+  positions:
+    - id: FR-14
+      description: El sistema debe permitir crear posiciones de trabajo con estado de ciclo de vida (draft, published, closed, on_hold).
+      priority: high
+      status: schema_ready
+    - id: FR-15
+      description: El sistema debe permitir publicar posiciones visibles al público con fecha límite de aplicación.
+      priority: high
+      status: schema_ready
+    - id: FR-16
+      description: El sistema debe validar que el salario mínimo no supere al máximo.
+      priority: medium
+      status: implemented
+    - id: FR-17
+      description: El sistema debe asociar cada posición a un flujo de entrevistas predefinido.
+      priority: high
+      status: schema_ready
+
+  interview_flows:
+    - id: FR-18
+      description: El sistema debe permitir definir flujos de entrevistas con pasos ordenados sin repetición de orden.
+      priority: high
+      status: schema_ready
+    - id: FR-19
+      description: El sistema debe garantizar que no existan dos pasos con el mismo orderIndex en el mismo flujo (UNIQUE constraint).
+      priority: high
+      status: implemented
+    - id: FR-20
+      description: El sistema debe soportar un catálogo de tipos de entrevista (Técnica, RRHH, Caso Práctico, etc.).
+      priority: medium
+      status: schema_ready
+
+  applications:
+    - id: FR-21
+      description: El sistema debe permitir que un candidato aplique a una posición (una sola vez por posición, UNIQUE constraint).
+      priority: high
+      status: implemented
+    - id: FR-22
+      description: El sistema debe gestionar el ciclo de vida de una candidatura (pending, reviewing, interview, rejected, offer, hired).
+      priority: high
+      status: schema_ready
+
+  interviews:
+    - id: FR-23
+      description: El sistema debe registrar entrevistas con resultado (pending, passed, failed, no_show, cancelled) y puntuación (0-100).
+      priority: high
+      status: schema_ready
+    - id: FR-24
+      description: El sistema debe validar que la puntuación de una entrevista esté entre 0 y 100 (CHECK constraint en BD).
+      priority: medium
+      status: implemented
+    - id: FR-25
+      description: Al eliminar una candidatura, sus entrevistas deben eliminarse automáticamente (CASCADE).
+      priority: medium
+      status: implemented
+
+non_functional_requirements:
+  security:
+    - id: NFR-SEC-01
+      description: Las credenciales de base de datos deben gestionarse mediante variables de entorno, nunca en código fuente.
+      priority: critical
+      status: implemented
+    - id: NFR-SEC-02
+      description: Los archivos subidos deben validarse por tipo MIME antes de ser aceptados (CHECK constraint en BD).
+      priority: high
+      status: implemented
+    - id: NFR-SEC-03
+      description: La API debe sanitizar todos los inputs del usuario para prevenir inyección SQL y XSS.
+      priority: high
+      status: partial
+    - id: NFR-SEC-04
+      description: Row Level Security (RLS) debe estar habilitado en todas las tablas de la BD.
+      priority: high
+      status: implemented
+    - id: NFR-SEC-05
+      description: Deben existir roles de BD diferenciados por función (recruiter, interviewer, hiring_manager, admin, readonly).
+      priority: high
+      status: implemented
+    - id: NFR-SEC-06
+      description: Las políticas RLS deben aislar datos por empresa (companyId) en escenarios multi-tenant.
+      priority: high
+      status: pending
+
+  performance:
+    - id: NFR-PERF-01
+      description: El backend debe responder en menos de 500ms para operaciones CRUD simples.
+      priority: medium
+      status: pending_validation
+    - id: NFR-PERF-02
+      description: Todas las columnas FK deben tener índices B-Tree explícitos para evitar Seq Scans.
+      priority: high
+      status: implemented
+    - id: NFR-PERF-03
+      description: Las tablas deben tener estadísticas ANALYZE actualizadas para que el planificador opere con datos reales.
+      priority: medium
+      status: implemented
+
+  maintainability:
+    - id: NFR-MAINT-01
+      description: El backend debe seguir una arquitectura limpia con separación clara de capas (domain, application, presentation).
+      priority: high
+      status: implemented
+    - id: NFR-MAINT-02
+      description: El código debe contar con tests unitarios para servicios y controladores.
+      priority: medium
+      status: implemented
+    - id: NFR-MAINT-03
+      description: Los cambios de schema deben gestionarse mediante migraciones versionadas de Prisma.
+      priority: high
+      status: implemented
+
+  availability:
+    - id: NFR-AVAIL-01
+      description: La base de datos debe ejecutarse en un contenedor Docker para portabilidad y reproducibilidad del entorno.
+      priority: medium
+      status: implemented
